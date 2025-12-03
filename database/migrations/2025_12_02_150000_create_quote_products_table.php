@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('quote_products', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(Quote::class);
-            $table->foreignIdFor(Product::class);
+            $table->foreignIdFor(Quote::class)->constrained()->onDelete('cascade');
+            $table->foreignIdFor(Product::class)->constrained()->onDelete('cascade');
             $table->integer('qty');
             $table->timestamps();
         });

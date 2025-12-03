@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('quotes', function (Blueprint $table) {
             $table->id();
-            $table->foreignIdFor(User::class)->nullable();
+            $table->foreignIdFor(User::class)->nullable()->constrained()->onDelete('cascade');
             $table->boolean('is_active')->default(true);
 //            Order creation functionality is out of scope for this test task
             $table->integer('order_id')->unsigned()->nullable();
