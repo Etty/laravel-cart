@@ -51,9 +51,9 @@ class User extends Authenticatable
         ];
     }
 
-    public function getActiveQuote(): Quote
+    public function getActiveQuote(): ?Quote
     {
-        return $this->hasOne(Quote::class)->where('is_active', 1)->first();
+        return $this->hasOne(Quote::class)->where('is_active', 1)?->first();
     }
 
 

@@ -15,6 +15,7 @@ class CartController extends Controller
             $quote = Quote::create([
                 'user_id' => auth()->id()
             ]);
+            $quote->save();
             $request->session()->put('quote', $quote);
         }
 
