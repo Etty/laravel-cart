@@ -16,22 +16,26 @@ class MockAuthController extends Controller
          */
         $user = User::first();
 
-
         if (!$user) {
             return redirect()->back()->with('message', 'No users found in database to mock login.');
         }
 
         $quote = $request->session()->get('quote');
-        if ($quote) {
-            $quote->delete();
+        $cartOnLogin = env('CART_ON_LOGIN');
+        if ($cartOnLogin === 'replace') {
+            if ($quote) {
+                $quote->delete();
+            }
+            $request->session()->flush();
         }
-        $request->session()->flush();
-
 
         Auth::login($user);
         $userQuote = $user->getActiveQuote();
 
-        if ($userQuote) {
+        if ($userQuote?->id) {
+            if ($cartOnLogin === 'merge' && $quote) {
+                $userQuote = $userQuote->merge($quote);
+            }
             $request->session()->put('quote', $userQuote);
         }
 

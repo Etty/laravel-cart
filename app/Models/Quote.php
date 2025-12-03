@@ -91,4 +91,30 @@ class Quote extends Model
             ->selectRaw('SUM(products.price * quote_products.qty) as total')
             ->value('total') ?? 0;
     }
+
+    /**
+     * Merge products from passed quote to current quote and delete passed quote
+     *
+     * @param Quote $quote
+     * @return Quote
+     */
+    public function merge(Quote $quote): Quote
+    {
+        foreach ($quote->products as $product) {
+            $existingProduct = $this->products()->where('product_id', $product->product_id)->first();
+
+            if ($existingProduct) {
+                $existingProduct->update([
+                    'qty' => $existingProduct->qty + $product->qty
+                ]);
+            } else {
+                $product->quote_id = $this->id;
+                $product->save();
+            }
+        }
+
+        $quote->delete();
+
+        return $this;
+    }
 }
