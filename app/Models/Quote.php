@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Quote extends Model
+{
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'user_id',
+        'order_id',
+        'is_active'
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(QuoteProduct::class);
+    }
+
+    /**
+     * Add or update the product in quote
+     *
+     * @param int $productId
+     * @param int $qty
+     * @return void
+     */
+    public function addProduct(int $productId, int $qty = 1): void
+    {
+        $existingProduct = $this->products()->where('product_id', $productId)->first();
+
+        if ($existingProduct) {
+            $existingProduct->update([
+                'qty' => $existingProduct->qty + $qty
+            ]);
+            return;
+        }
+
+        $this->products()->create([
+            'product_id' => $productId,
+            'qty' => $qty
+        ]);
+    }
+
+    /**
+     * Update the product in a cart
+     *
+     * @param int $productId
+     * @param int $qty
+     * @return void
+     */
+    public function updateProduct(int $productId, int $qty): void
+    {
+        /** @var Product $existingProduct */
+        $existingProduct = $this->products()->where('product_id', $productId)->first();
+        if ($existingProduct) {
+            $existingProduct->qty = $qty;
+            $existingProduct->save();
+        }
+    }
+
+    public function deleteProduct(int $productId): void
+    {
+        /** @var Product $existingProduct */
+        $existingProduct = $this->products()->where('product_id', $productId)->first();
+        if ($existingProduct) {
+            $existingProduct->delete();
+        }
+    }
+
+    public function getProductsQty(): int
+    {
+        return $this->products()->sum('qty');
+    }
+
+    public function getProductsTotalPrice(): float
+    {
+        return $this->products()
+            ->join('products', 'quote_products.product_id', '=', 'products.id')
+            ->selectRaw('SUM(products.price * quote_products.qty) as total')
+            ->value('total') ?? 0;
+    }
+}
