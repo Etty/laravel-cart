@@ -16,7 +16,8 @@ class ProductViewController extends Controller
     public function index(): Factory|View
     {
         return view('product.list', [
-            'products' => Product::all()
+            'products' => Product::all(),
+            'title' => 'Catalog',
         ]);
     }
 
@@ -26,7 +27,9 @@ class ProductViewController extends Controller
     public function show(Product $product): Factory|View
     {
         return view('product.view', [
-            'product' => $product
+            'product' => $product,
+            'title' => $product->title,
+            'description' => strip_tags($product->description)
         ]);
     }
 }

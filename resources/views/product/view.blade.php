@@ -36,6 +36,21 @@
             </div>
         </div>
     </div>
+
+    <script type="application/ld+json">
+        {!! json_encode([
+            '@'.'context' => 'https://schema.org/',
+            '@type' => 'Product',
+            'name' => $product->title,
+            'image' => $product->image,
+            'description' => strip_tags($product->description),
+            'offers' => [
+                '@type' => 'Offer',
+                'priceCurrency' => 'USD',
+                'price' => $product->price,
+            ],
+        ]) !!}
+    </script>
 @endsection
 
 @section('scripts')

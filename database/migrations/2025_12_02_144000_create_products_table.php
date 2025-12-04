@@ -17,6 +17,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
             $table->string('image')->nullable();
+            $table->string('url_path')->unique()->nullable();
             $table->timestamps();
         });
     }

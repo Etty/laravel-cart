@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ProductViewController::class, 'index']);
 
 Route::resource('products', ProductViewController::class)->only(['index', 'show']);
+Route::get('/products/{product:url_path}', [ProductViewController::class, 'show'])->name('products.show');
 
 Route::post('/cart/add', [CartController::class, 'addProduct'])->name('cart.addProduct');
 Route::put('/cart/update', [CartController::class, 'updateProduct'])->name('cart.updateProduct');
