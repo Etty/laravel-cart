@@ -1,59 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Cart Functionality with Frontend
+## Features
+1. Cart, which supports both authorized and guest sessions
+2. CRUD operations for cart items to manage cart. From minicart in header you can change quantities, delete items. 
+Cart gets updated on the fly. 
+3. Configurable behavior for cart on login: replace or merge with guest cart.
+4. Sample list on the main page. Just to show some products for test!
+5. Product page, where product can be added to cart. Minicart in header gets updated immediately.
+6. Listener for login action, which handles cart state on user login.
+7. Job, which cleanups old quotes (older than 30 days).
+8. Seeds: 1 customer and 5 products can be generated for test purposes.
+9. Main backend logic (products creation, cart operations, quotes cleanup) is covered with tests.
+10. Some SEO: dynamic meta titles, descriptions, keywords, SEO-fiendly product URLs, JSON LD markup for product pages.
+11. Mock login for 1st available user in DB.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Setup
+```
+composer install
+```
+Setup db connection and CART_ON_LOGIN in .env ("replace" and "merge" options are available)
+```
+php artisan migrate
+php artisan db:seed
+php artisan test - to run tests
+```
 
-## About Laravel
+Setup vhost or run
+```
+php artisan serve
+```
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Suggested additional features
+### Configurable products
+Add `parent_id` field to `products` table
+<br>
+Add tables: `attributes` for storing attribute title, input type,
+`attribute_option` for storing of attribute options
+`product_attribute` table to store relations between products and assigned attributes
+`product_option` table to store relations between products and assigned attribute values.
+<br>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Configurable product's page shows it's children products as required options
+<br>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Cart displays edit options for configurable items. On save, item in cart is replaced by item, which has options, selected by customer.
+<br>
 
-## Learning Laravel
+For data consistency keeping, it makes sense to store selected options in `quote_product_option` table. They can be stored as JSON array.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Stock Management
+Add `salable_qty`, `stock_qty`, `manage_stock`, `stock_status` to `products` table
+<br>
+`salable_qty` is a quantity, which is available for reservations. It gets deducted on add to cart and increased on removal from cart.
+<br>
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+`stock_qty` is an actual quantity of product in warehouse. It gets deducted on order shipment and increased on product return.
+<br>
 
-## Laravel Sponsors
+Validation: when user tries to add product to cart with greater qty, than `salable_qty`, it results in error message, 
+which says, that requested qty is not available, and shows `salable_qty`. Custom exception, like RequestedQtyNotAvailable, can be created.
+<br>
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+`manage_stock` option. Disables functionality of `salable_qty`, `stock_qty`, disables validations.
+It depends on the store owner's decision and, after all, some products can be digital, which don't really need this.
+<br>
 
-### Premium Partners
+`stock_status` flag. When `salable_qty` reaches 0, product becomes not salable. Or when store owner decides to set `stock_status` to 1
+<br>
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+DeleteOldQuotesJob, which cleans old cart sessions, now it also should return reserved products. Or create DB trigger, which listens to quote deletions.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Store product data in quote and order items
+Product data can be changed time to time, product can be even deleted, but order history needs to be kept.
+Quote and order items should keep product name, price, and selected option values (if options are implemented)
